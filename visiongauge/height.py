@@ -3,8 +3,7 @@
 The homography is true on the paper. A point at height h above it appears
 where the ray from the camera through that point meets the paper, which is
 further from the camera's foot by Z / (Z - h), with Z the camera height. A
-bolt's outline also widens when the camera sees it from the side. See
-docs/reviews/sol_math.md for the derivation.
+bolt's outline also widens when the camera sees it from the side.
 
 Assumes the bolt rests on the rim or a flat of its head and on its tip, with
 the head's half width taken from config/sizes.yaml for its diameter.

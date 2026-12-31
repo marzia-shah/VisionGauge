@@ -30,7 +30,7 @@ and gets one outcome:
 Outcomes are counted with the outline check in config/sizes.yaml and
 without it. One detection covering two or more true parts counts as merged.
 --dump writes every measured part's outline coverage and whether a later
-part really lies on it, for tools/pick_outline_limits.py.
+part really lies on it.
 
     python tools/evaluate.py --trays 8 --model models/best.pt
 """

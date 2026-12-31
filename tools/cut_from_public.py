@@ -2,7 +2,7 @@
 
     python tools/cut_from_public.py data/yolo/train --out data/web_cutouts
 
-These are the photos listed under "Training data" in the README (CC BY 4.0).
+These are the photos listed under "Credits" in the README (CC BY 4.0).
 Their scale is unknown, so every part gets a random size from the range of real
 ones. tools/make_tray_set.py --cutouts lays them out on our own paper, which
 teaches the model many more kinds of parts than we have. Keep the cut-outs of the train and

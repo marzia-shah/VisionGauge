@@ -16,7 +16,7 @@ markers:            # top-left corner of each marker
 # [273, 186] is the design size, for the sheet in the photos of 2026-12-28. It
 # was not measured with a ruler: against the A4 paper's own edges (297 x 210)
 # nine photos gave 272.7 x 186.3. The first sheet was shrunk to [270, 183]; the
-# synthetic results in the README and data/dry_run were made with that.
+# synthetic results were made with that.
 printed: [273, 186]
 
 # Scale of the rectified top-down image.

@@ -9,7 +9,7 @@ not parts are drawn too, without a label: rubber bands, pen circles, coins.
 
 The washers are drawn, not photographed. They teach the model what a washer
 on white paper looks like, but only real washer photos can show how well it
-does. Real ones, labelled by tools/prelabel.py, can be added to the set.
+does. Real ones can be added to the set.
 
 Writes images/ and labels/ for each split, and truth.json with the size and
 place of every part.

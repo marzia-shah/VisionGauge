@@ -4,9 +4,6 @@ VisionGauge looks at bolts and washers on a printed sheet through your phone's c
 tells you how many are M4, M5, M6 and M8. Parts that fit no size are called
 "suspicious".
 
-**Using Claude Code?** Open this folder in it and say: *"Read START_HERE.md, set
-this up and run the live view."*
-
 ## How it works
 
 1. The sheet has four square markers whose real size is known. They give the
@@ -84,9 +81,16 @@ py -V:3.12 -m venv .venv
 ```
 
 If `py install` isn't recognised, install Python 3.12 from python.org and go on
-with the second line. For an NVIDIA card, use the GPU steps under "Setup" in
-`README.md` instead. If the zip came with a `.venv` folder,
+with the second line. If the zip came with a `.venv` folder,
 delete it first: it only works on the PC it was made on.
+
+For an NVIDIA card, replace the third line with:
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements-gpu.txt
+Get-Content requirements.txt | Where-Object { $_ -notmatch '^torch' } | Set-Content "$env:TEMP\req.txt"
+.venv\Scripts\python -m pip install -r "$env:TEMP\req.txt"
+```
 
 **Check your print.** Measure from the outer edge of the top-left black square to
 the outer edge of the top-right one, then from the top-left one down to the
@@ -147,17 +151,3 @@ You get a marked-up picture, `counts.csv` and `measurements.csv` in `results\run
 - The Mac setup and live window have run on one Mac.
 - Not tested on real parts: M4, other bolt types, small washers, M5
   nuts. M6 and M8 nuts were sized right on the photos we have.
-
-## Notes for Claude
-
-- On a Mac use `.venv_mac/bin/python`, and read `logs/` first when something failed.
-- Work from this folder and use `.venv\Scripts\python` on Windows. Check first that
-  `models\best.pt` exists; don't download a replacement.
-- The live view opens a window and runs until the user presses q, so start it in
-  the background. To check the camera without a window, run
-  `.venv\Scripts\python -m visiongauge.live --seconds 30`: it prints the counts,
-  or what is wrong with the picture, and saves the result.
-- Only one program can use the camera at a time.
-- Tests: `.venv\Scripts\python -m pytest tests -q`, about a minute.
-- Ask the user for the two print measurements. Never invent them.
-- More detail: `README.md` for everything, `docs\AUDIT.md` for results and known gaps.

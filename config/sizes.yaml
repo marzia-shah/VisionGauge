@@ -62,7 +62,7 @@ tolerance:
 # outline than this, as a share from 0 to 1 (see measure.py): the weaker
 # crest line along the shank, the weaker shoulder under the head, the tip's
 # end face, the outer circle and the hole, by angle. Chosen by
-# tools/pick_outline_limits.py on synthetic trays (seed 2), counting a wrong
+# testing values on synthetic trays (seed 2), counting a wrong
 # sort as four times worse than a re-shoot. With the head and tip checks on,
 # every edge limit there only flagged bolts that were sorted right, so it is
 # off.
