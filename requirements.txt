@@ -1,0 +1,13 @@
+# Python 3.12. On Windows the PyPI torch wheels are CPU builds, which is
+# what inference on the laptop needs. Training runs on Colab.
+numpy==2.5.5
+opencv-python==5.1.0.95
+pillow==13.0.0
+pyyaml==6.0.4
+requests==2.34.2
+matplotlib==3.11.2
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.236
+pytest==9.2.0
+pi-heif  # iPhone HEIC photos

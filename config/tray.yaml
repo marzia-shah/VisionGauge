@@ -1,0 +1,30 @@
+# A4 landscape tray as designed. Lengths in mm, origin at the top-left corner
+# of the page, x to the right, y down.
+page: [297, 210]
+dictionary: DICT_4X4_50
+marker_size: 30
+markers:            # top-left corner of each marker
+  0: [12, 12]
+  1: [255, 12]
+  2: [255, 168]
+  3: [12, 168]
+
+# Outer edges of markers 0 to 1 and 0 to 3 as measured on the printout we
+# shoot on; the whole layout is scaled about the page centre to them. Every new
+# print needs its own values here.
+#
+# [273, 186] is the design size, for the sheet in the photos of 2026-12-28. It
+# was not measured with a ruler: against the A4 paper's own edges (297 x 210)
+# nine photos gave 272.7 x 186.3. The first sheet was shrunk to [270, 183]; the
+# synthetic results in the README and data/dry_run were made with that.
+printed: [273, 186]
+
+# Scale of the rectified top-down image.
+px_per_mm: 10
+
+# Numbered cells for evaluation photos: one part per cell, so each
+# measurement can be matched to its caliper reading.
+cells:
+  origin: [48.5, 15]
+  size: [50, 60]
+  grid: [4, 3]      # columns, rows

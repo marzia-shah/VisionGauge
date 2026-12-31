@@ -1,0 +1,79 @@
+# Nominal dimensions in mm.
+#
+# Bolts: ISO 4014/4017 hex head. d is the nominal thread diameter, s the width
+# across flats, k the head height. major is the 6g range of the thread major
+# diameter, which is what a caliper reads across the thread crests.
+bolts:
+  M4: {d: 4, pitch: 0.7,  s: 7,  k: 2.8, major: [3.838, 3.978]}
+  M5: {d: 5, pitch: 0.8,  s: 8,  k: 3.5, major: [4.826, 4.976]}
+  M6: {d: 6, pitch: 1.0,  s: 10, k: 4.0, major: [5.794, 5.974]}
+  M8: {d: 8, pitch: 1.25, s: 13, k: 5.3, major: [7.760, 7.972]}
+
+# Washers. d1 is the hole and d2 the outside, as [smallest, largest] allowed by
+# the standard; h is the nominal thickness. The normal series is what comes
+# with bolts; the wide ones are sold as penny, fender or repair washers.
+washers:
+  normal:           # ISO 7089
+    M4: {d1: [4.3, 4.48], d2: [8.64, 9],    h: 0.8}
+    M5: {d1: [5.3, 5.48], d2: [9.64, 10],   h: 1.0}
+    M6: {d1: [6.4, 6.62], d2: [11.57, 12],  h: 1.6}
+    M8: {d1: [8.4, 8.62], d2: [15.57, 16],  h: 1.6}
+  large:            # ISO 7093-1
+    M4: {d1: [4.3, 4.48], d2: [11.57, 12],  h: 1.0}
+    M5: {d1: [5.3, 5.48], d2: [14.57, 15],  h: 1.0}
+    M6: {d1: [6.4, 6.62], d2: [17.57, 18],  h: 1.6}
+    M8: {d1: [8.4, 8.62], d2: [23.48, 24],  h: 2.0}
+  extra_large:      # ISO 7094
+    M5: {d1: [5.5, 5.8],  d2: [16.9, 18],   h: 2.0}
+    M6: {d1: [6.6, 6.96], d2: [20.7, 22],   h: 2.0}
+    M8: {d1: [9.0, 9.36], d2: [26.7, 28],   h: 3.0}
+
+# Hexagon nuts, ISO 4032. s is the width across flats, as [smallest, largest]
+# allowed by the standard; h is the nominal height.
+nuts:
+  M4: {s: [6.78, 7.0],   h: 3.2}
+  M5: {s: [7.78, 8.0],   h: 4.7}
+  M6: {s: [9.78, 10.0],  h: 5.2}
+  M8: {s: [12.73, 13.0], h: 6.8}
+
+# Standard bolt lengths, ISO 4017.
+lengths: [8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 80, 90, 100]
+
+# Our acceptance bands, not ISO tolerances: how far a measurement may sit
+# from the ISO values above and still count as that size. They allow for the
+# measurement error seen on synthetic trays; tighten them once caliper
+# readings show the real error. Neighbouring bolt sizes stay
+# at least 0.2 mm apart.
+tolerance:
+  bolt_d: 0.3     # outside the 6g major diameter range
+  bolt_L: 0.8     # from the nearest standard length
+  washer_d1: 0.4  # outside the range above, normal series
+  washer_d1_wide: 0.8  # the large series, whose rounded rims and thickness blur where the hole ends; their
+                       # outsides are far enough apart to tell the sizes. Widened from 0.4 on real photos and video.
+  washer_d1_wide_low: 1.1  # and smaller than the range: seen at a slant, the thickness covers part of the hole
+  washer_d2: 0.5
+  washer_d2_wide: 0.3      # outside larger than the range; photos of 24 mm washers read up to 24.2
+  washer_d2_wide_low: 1.6  # and smaller: live, a bright rim melts into the paper and a 24 mm washer read 22.5. With the
+                           # same band on both sides it passed for the 22 mm one, M6 instead of M8.
+  nut_s: 1.0        # the nearest size wins; M5, M6 and M8 are 1.8 mm and more apart
+  nut_fit: 0.7      # how far the outline may be from a hexagon lying flat
+
+# A part goes to "separate and re-shoot" when its fits found less of its
+# outline than this, as a share from 0 to 1 (see measure.py): the weaker
+# crest line along the shank, the weaker shoulder under the head, the tip's
+# end face, the outer circle and the hole, by angle. Chosen by
+# tools/pick_outline_limits.py on synthetic trays (seed 2), counting a wrong
+# sort as four times worse than a re-shoot. With the head and tip checks on,
+# every edge limit there only flagged bolts that were sorted right, so it is
+# off.
+#
+# bolt_thread was chosen on real photos of black M8-looking bolts instead: the
+# zigzag on the shallower side over the deeper side. Bolts read too wide by a
+# hard shadow scored mostly under 0.35, clean ones nearly all above 0.45.
+outline:
+  bolt_edges: 0.0
+  bolt_thread: 0.4
+  bolt_head: 0.6
+  bolt_tip: 0.3
+  washer_outer: 0.65
+  washer_hole: 0.6

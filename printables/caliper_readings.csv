@@ -1,0 +1,3 @@
+part_id,kind,nominal,length_mm,d_mm,d1_mm,d2_mm,notes
+B001,bolt,M6,,,,,
+W001,washer,M8,,,,,

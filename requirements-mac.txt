@@ -1,0 +1,15 @@
+# macOS on Apple silicon, Python 3.12 to 3.14. setup_mac.command installs these.
+# PyTorch uses the Mac's own GPU. OpenCV isn't pinned: 5.1 needs macOS 15, and
+# older systems get the newest version that runs there.
+numpy>=2.2
+opencv-python>=4.10
+pillow>=12
+pi-heif
+pyyaml==6.0.4
+requests>=2.32
+matplotlib>=3.10
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.236
+pyobjc-framework-AVFoundation>=11
+pytest>=8
