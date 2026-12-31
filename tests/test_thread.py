@@ -51,3 +51,40 @@ def test_unclear_head_is_sized_when_pitch_and_diameter_agree():
 def test_unclear_head_stays_uncertain_otherwise(d, pitch):
     size, _, flag = classify("bolt", bolt(d, pitch, head=0.2), SIZES)
     assert size is None and needs_reshoot(flag)
+
+
+def video(d, pitch, clear=5.0, **outline):
+    return {**bolt(d, pitch, **outline), "pitch_clear": clear}
+
+
+@pytest.mark.parametrize("d, pitch", [(7.3, "M8"), (7.05, "M8"), (4.35, "M5"), (4.2, "M5"), (5.3, "M6"), (7.7, "M8")])
+def test_video_sizes_a_bolt_that_reads_thin_by_its_thread(d, pitch):
+    assert classify("bolt", video(d, pitch), SIZES, video=True) == (pitch, 20, "")
+
+
+def test_photos_still_go_by_the_diameter():
+    size, _, flag = classify("bolt", video(7.3, "M8"), SIZES)
+    assert size is None and "fits no size" in flag
+
+
+@pytest.mark.parametrize("d, pitch, clear", [(4.6, "M8", 5.0), (4.2, None, 1.1), (4.2, "M5", 1.6), (5.2, None, 1.1)])
+def test_video_gives_no_size_when_thread_and_diameter_leave_a_doubt(d, pitch, clear):
+    size, _, flag = classify("bolt", video(d, pitch, clear), SIZES, video=True)
+    assert size is None and needs_reshoot(flag)
+
+
+def test_video_still_calls_a_bolt_of_no_size_a_misfit():
+    size, _, flag = classify("bolt", video(6.8, None, 1.0), SIZES, video=True)
+    assert size is None and "fits no size" in flag
+
+
+def test_soft_edges_need_the_thread():
+    soft = {**video(7.6, "M8"), "soft": True}
+    assert classify("bolt", soft, SIZES, video=True)[0] == "M8"
+    size, _, flag = classify("bolt", {**soft, "pitch_size": None}, SIZES, video=True)
+    assert size is None and needs_reshoot(flag)
+
+
+@pytest.mark.parametrize("d, size", [(7.5, "M8"), (5.6, "M6"), (4.6, "M5")])
+def test_video_goes_by_the_diameter_when_the_thread_is_unclear(d, size):
+    assert classify("bolt", video(d, None, 1.1), SIZES, video=True)[0] == size

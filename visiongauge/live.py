@@ -584,7 +584,7 @@ def main(argv=None):
 
     from .segment import Segmenter
     tray, sizes = load_tray(), load_sizes()
-    pipe = Pipeline(tray, sizes, None, Segmenter(args.model, tray, imgsz=LIVE_SIZE, fast=True), height=True, sharp=SHARP)
+    pipe = Pipeline(tray, sizes, None, Segmenter(args.model, tray, imgsz=LIVE_SIZE, fast=True), height=True, sharp=SHARP, video=True)
 
     def begin(wanted):
         camera, source = start(wanted)

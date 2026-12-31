@@ -31,6 +31,8 @@ EDGE_FLAG = f"{RESHOOT}: too close to the tray's edge, move it inside the marker
 LENGTH_UNKNOWN = "length not measured"  # sized by diameter and thread pitch together, see classify()
 PITCH_CAN_SETTLE = ("head", "tip", "thread")
 NEAR = 0.6  # mm; wider than bolt_d, because a shadow or a poor edge has moved the diameter
+THIN = 0.75  # mm that a video may read a bolt too thin: its blur rounds off the thread's crests
+VERY_CLEAR = 2.0  # how clearly the thread must name a size (see thread.py) to be believed over the diameter's
 
 
 def length_only(flag):
@@ -59,6 +61,23 @@ def nearest_bolt(d, sizes):
     return best if off(best) <= NEAR else None
 
 
+def thread_says(m, sizes):
+    """(size, certain) for a bolt in a video: what its thread pitch says, and whether nothing speaks against it.
+
+    Size is None if the pitch is unclear. The diameter has to allow the size: it may be the nearest one, or up
+    to THIN mm smaller than it should be if the pitch is very clear. A pitch that names a size the diameter
+    rules out is not certain.
+    """
+    size = m.get("pitch_size")
+    if not size:
+        return None, False
+    short = sizes["bolts"][size]["major"][0] - m["d"]
+    clear = m.get("pitch_clear", 0) >= VERY_CLEAR
+    if size == nearest_bolt(m["d"], sizes) or clear and 0 <= short <= THIN:
+        return size, True
+    return (size, False) if clear else (None, False)
+
+
 def outside(v, limits):
     """How far v lies outside [smallest, largest]; 0 inside."""
     return max(limits[0] - v, v - limits[1], 0)
@@ -78,12 +97,15 @@ def nearest_washer(m, sizes):
     return min(fits)[1] if fits else None
 
 
-def classify(kind, m, sizes):
+def classify(kind, m, sizes, video=False):
     """Return (size, nominal length or None, flag). size is None and flag says why for a suspicious part.
 
     A bolt that fails an outline check still gets its size if the thread pitch
     (m["pitch_size"], see thread.py) names the size nearest its diameter: two
     measurements that don't share an error agree. Its length stays unknown.
+
+    With video, the pitch has a say on every bolt, because a video reads the diameter too thin. A bolt
+    measured on edges that are soft enough for a shadow (m["soft"]) gets a size only from both together.
     """
     tol = sizes["tolerance"]
     if kind not in ("bolt", "washer", "nut"):
@@ -91,13 +113,24 @@ def classify(kind, m, sizes):
     if m is None:
         return None, None, f"{RESHOOT}: not measured"
     gap = outline_gap(kind, m, sizes.get("outline", {}))
+    thread, certain = thread_says(m, sizes) if video and kind == "bolt" else (None, False)
+    if certain and (gap in PITCH_CAN_SETTLE or m.get("soft")):
+        return thread, None, f"{LENGTH_UNKNOWN}: {WHY[gap] if gap else 'the edges are soft'}"
     if gap in PITCH_CAN_SETTLE and kind == "bolt" and m.get("pitch_size") and m["pitch_size"] == nearest_bolt(m["d"], sizes):
         return m["pitch_size"], None, f"{LENGTH_UNKNOWN}: {WHY[gap]}"
     if gap:
         return None, None, f"{RESHOOT}: {WHY[gap]}"
+    if m.get("soft"):
+        return None, None, f"{RESHOOT}: the edges are too soft"
     if kind == "bolt":
         size = next((n for n, b in sizes["bolts"].items()
                      if b["major"][0] - tol["bolt_d"] <= m["d"] <= b["major"][1] + tol["bolt_d"]), None)
+        if certain:
+            size = thread
+        elif thread and size and thread != size:
+            return None, None, f"{RESHOOT}: the thread says {thread}, the diameter {size}"
+        elif video and size and any(n != size and 0 < b["major"][0] - m["d"] <= THIN for n, b in sizes["bolts"].items()):
+            return None, None, f"{RESHOOT}: between two sizes, and the thread is unclear"
         length = min(sizes["lengths"], key=lambda v: abs(v - m["L"]))
         if size is None:
             return None, length, f"diameter {m['d']:.2f} mm fits no size"

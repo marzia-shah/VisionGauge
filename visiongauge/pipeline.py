@@ -14,6 +14,7 @@ from .sort import EDGE_FLAG, classify, outline_gap
 from .thread import pitch_size
 from .tray import AT_EDGE, cell_of, tray_area
 
+SOFT = 0.8  # share of sharp that is still good enough for a bolt in a video whose thread confirms its size
 SURE = 0.7  # confidence from which a nut against a dark part is taken for a nut and not for a shadow
 
 
@@ -31,14 +32,16 @@ class Pipeline:
     one the sizes stay uncorrected. Leave it off for synthetic photos, whose
     parts are flat. shadows turns on the removal of shadows from dark parts.
     sharp is the least edge sharpness that counts (see measure.py); video needs
-    less than photos.
+    less than photos. video turns on what blurred pictures need: bolts are
+    measured on softer edges too if there are no sharp ones, and the thread's
+    pitch has a say on every bolt's size (see sort.py).
 
     After a call, H holds the matrix that mapped the (undistorted) photo to
     tray mm.
     """
 
     def __init__(self, tray, sizes, cal=None, segmenter=None, homography="ours", corrections=None,
-                 height=False, shadows=True, sharp=SHARP):
+                 height=False, shadows=True, sharp=SHARP, video=False):
         self.tray = tray
         self.sizes = sizes
         self.cal = cal
@@ -48,6 +51,7 @@ class Pipeline:
         self.height = height
         self.shadows = shadows
         self.sharp = sharp
+        self.video = video
         self.H = None
         self.on_tray = tray_area(tray) > 0
         self.seen = None  # what examine() needs of the last picture
@@ -103,7 +107,10 @@ class Pipeline:
         """Measure and sort one of the things that look() found last: a part, or None if it was only a shadow."""
         s, (gray, lev, camera) = self.tray["px_per_mm"], self.seen
         kind, mask, limit = spot["kind"], spot["mask"], spot["limit"]
-        m = measure(gray, mask, kind, s, None if limit is None else (lev, limit), self.sharp)
+        dark = None if limit is None else (lev, limit)
+        m = measure(gray, mask, kind, s, dark, self.sharp)
+        if m is None and self.video and kind == "bolt" and (m := measure(gray, mask, kind, s, dark, SOFT * self.sharp)):
+            m["soft"] = True
         gap = m is not None and outline_gap(kind, m, self.sizes.get("outline", {}))
         if kind not in ("bolt", "washer"):
             shadow_only = spot["suspect"] and spot["confidence"] < SURE  # a nut's outline has no check of its own
@@ -111,8 +118,8 @@ class Pipeline:
             shadow_only = spot["suspect"] and (m is None or gap)
         if shadow_only:
             return None  # a real part there would have a complete outline
-        if kind == "bolt" and gap:
-            m["pitch_size"], _ = pitch_size(gray, m, self.sizes, s, None if camera is None else camera[2])
+        if kind == "bolt" and m is not None and (gap or self.video):
+            m["pitch_size"], m["pitch_clear"] = pitch_size(gray, m, self.sizes, s, None if camera is None else camera[2])
         if m is not None and kind == "bolt" and camera is not None:
             m = correct_bolt(m, camera, s, self.sizes)
         if m is not None and kind == "washer" and camera is not None:
@@ -123,7 +130,7 @@ class Pipeline:
             k, q = key.split("_")
             if m is not None and k == kind and m.get(q) is not None:
                 m[q] -= off
-        size, length, flag = classify(kind, m, self.sizes)
+        size, length, flag = classify(kind, m, self.sizes, self.video)
         if spot["at_edge"]:
             size, length, flag = None, None, EDGE_FLAG
         return {"kind": kind, "mask": mask, "measure": m, "size": size, "length": length, "flag": flag,

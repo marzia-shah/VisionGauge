@@ -8,7 +8,7 @@ VisionGauge measures bolts, washers and nuts from a phone photo or live camera v
 
 1. Four ArUco markers on a printed A4 sheet give the scale and correct the camera angle.
 2. A YOLOv8n-seg network finds the bolts, washers and nuts.
-3. Edge detection with line and circle fits measures each bolt and washer in millimetres. Nuts are measured across their flats.
+3. Edge detection with line and circle fits measures each bolt and washer in millimetres. In the live view, the thread spacing also helps decide a bolt's size, because video makes bolts look thinner. Nuts are measured across their flats.
 4. The measurements are matched to standard ISO sizes. Parts that can't be measured reliably are marked "uncertain" instead of guessed.
 
 ## Run it
@@ -50,4 +50,4 @@ These are the same few parts photographed many times, so they show that results 
 - Training photos, all CC BY 4.0: [Factory_Seg](https://universe.roboflow.com/new-workspace-4yair/factory_seg), [Seagrass](https://universe.roboflow.com/seagrass-1m5bu/seagrass-w8t7r) and [Nuts and Bolts](https://universe.roboflow.com/jente-kleinh/nuts-and-bolts) by Jente KleinH.
 - Pictures of other objects from COCO val2017, with their sources and licences in [docs/background_sources.csv](docs/background_sources.csv). Some are non-commercial.
 - [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics).
-- AI tools were used in this project. [AI_USAGE.md](AI_USAGE.md) lists where.
+- AI tools were used in this project.
